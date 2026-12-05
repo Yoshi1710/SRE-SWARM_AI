@@ -58,7 +58,7 @@ MAX_LOG_CHARS = int(os.getenv("MAX_LOG_CHARS", "12000"))
 def send_discord_alert(message: str):
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
     if not webhook_url:
-        return # Agar URL set nahi hai toh chupचाप wapas aa jao
+        return 
         
     payload = {"content": f"🚨 **SRE-SWARM_AI Alert:**\n{message}"}
     req = urllib.request.Request(
