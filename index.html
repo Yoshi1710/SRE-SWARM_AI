@@ -1,85 +1,1232 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SRE Swarm AI Enterprise Dashboard</title>
+    <title>SRE Swarm — Autonomous Remediation Console</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #e2e8f0; padding: 24px; max-width: 900px; margin: 0 auto; }
-        h1 { color: #38bdf8; margin-bottom: 4px; font-size: 22px; }
-        p.desc { color: #94a3b8; font-size: 13px; margin-top: 0; margin-bottom: 20px; }
-        label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; color: #cbd5e1; }
-        select, textarea { width: 100%; background: #1e293b; border: 1px solid #334155; color: white; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 13px; box-sizing: border-box; }
-        button { background: #10b981; color: #022c22; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; cursor: pointer; margin-top: 16px; font-size: 15px; }
-        button:hover { background: #34d399; }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-        .box { background: #111827; border: 1px solid #1f2937; padding: 18px; border-radius: 8px; margin-top: 20px; display: none; }
-        .badge { background: #065f46; color: #34d399; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 12px; }
-        pre { background: #030712; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; border: 1px solid #1f2937; }
-        .diff-view { color: #38bdf8; border-left: 3px solid #0284c7; }
-        .code-view { color: #6ee7b7; border-left: 3px solid #10b981; }
+        :root {
+            --bg: #080a0e;
+            --dot: rgba(255, 255, 255, 0.045);
+            --surface: #0f1218;
+            --surface-2: #141821;
+            --editor-bg: #0b0d12;
+            --gutter-bg: #0e1117;
+            --border: #1e2430;
+            --border-strong: #2d3648;
+            --top-highlight: rgba(255, 255, 255, 0.05);
+            --text: #e8ecf3;
+            --text-muted: #939db0;
+            --text-soft: #636d80;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --accent-border: rgba(59, 130, 246, 0.35);
+            --ok: #22c55e;
+            --ok-bg: rgba(34, 197, 94, 0.1);
+            --ok-text: #86efac;
+            --ok-border: rgba(34, 197, 94, 0.28);
+            --warn-bg: rgba(234, 179, 8, 0.1);
+            --warn-text: #fde047;
+            --warn-border: rgba(234, 179, 8, 0.28);
+            --err-bg: rgba(239, 68, 68, 0.1);
+            --err-text: #fca5a5;
+            --err-border: rgba(239, 68, 68, 0.3);
+            --diff-add-bg: rgba(34, 197, 94, 0.1);
+            --diff-add-text: #86efac;
+            --diff-del-bg: rgba(239, 68, 68, 0.11);
+            --diff-del-text: #fca5a5;
+            --diff-hunk-bg: rgba(59, 130, 246, 0.1);
+            --diff-hunk-text: #93c5fd;
+            --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="light"] {
+            --bg: #f4f6f9;
+            --dot: rgba(15, 23, 42, 0.06);
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --editor-bg: #fbfcfd;
+            --gutter-bg: #f1f5f9;
+            --border: #dde3ec;
+            --border-strong: #c2ccd9;
+            --top-highlight: rgba(255, 255, 255, 0.8);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --accent-border: rgba(37, 99, 235, 0.28);
+            --ok: #16a34a;
+            --ok-bg: #ecfdf3;
+            --ok-text: #166534;
+            --ok-border: #bbf7d0;
+            --warn-bg: #fefce8;
+            --warn-text: #854d0e;
+            --warn-border: #fde68a;
+            --err-bg: #fef2f2;
+            --err-text: #991b1b;
+            --err-border: #fecaca;
+            --diff-add-bg: #ecfdf3;
+            --diff-add-text: #166534;
+            --diff-del-bg: #fef2f2;
+            --diff-del-text: #991b1b;
+            --diff-hunk-bg: #eff6ff;
+            --diff-hunk-text: #1d4ed8;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg);
+            background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+            background-size: 22px 22px;
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Header */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(8, 10, 14, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        [data-theme="light"] .topbar {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .topbar-inner {
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 13px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 11.5px;
+            color: var(--text-soft);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ok);
+        }
+
+        .status-dot.busy {
+            background: var(--accent);
+            animation: pulse 1.1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .theme-btn {
+            background: var(--surface);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .theme-btn:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        /* Main Container */
+        main {
+            max-width: 940px;
+            margin: 24px auto 56px;
+            padding: 0 20px;
+        }
+
+        /* Live Pipeline Stepper */
+        .pipeline-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .stage {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .stage-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .stage-idx {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+
+        .stage-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stage-led {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--border-strong);
+            flex-shrink: 0;
+        }
+
+        .stage.active {
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+        }
+
+        .stage.active .stage-idx,
+        .stage.active .stage-name {
+            color: var(--text);
+        }
+
+        .stage.active .stage-led {
+            background: var(--accent);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .stage.done {
+            border-color: var(--ok-border);
+        }
+
+        .stage.done .stage-name {
+            color: var(--text);
+        }
+
+        .stage.done .stage-led {
+            background: var(--ok);
+        }
+
+        /* Primary Card */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow), inset 0 1px 0 var(--top-highlight);
+            overflow: hidden;
+        }
+
+        .panel + .panel {
+            margin-top: 20px;
+        }
+
+        .panel-head {
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-badge {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .endpoint-tag {
+            font-size: 11px;
+            color: var(--text-soft);
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .head-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        .ghost-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            cursor: pointer;
+        }
+
+        .ghost-btn:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+            background: var(--surface);
+        }
+
+        .preset-strip {
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: var(--surface);
+        }
+
+        .preset-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .strip-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-soft);
+            margin-right: 4px;
+        }
+
+        .pill-btn {
+            background: var(--surface-2);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 3px 9px;
+            font-size: 11.5px;
+            cursor: pointer;
+        }
+
+        .pill-btn:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        .pill-btn.active {
+            background: var(--accent-soft);
+            color: var(--text);
+            border-color: var(--accent-border);
+        }
+
+        /* Editor */
+        .panel-body {
+            padding: 16px;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .field:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .field-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .hint {
+            font-size: 11.5px;
+            color: var(--text-soft);
+        }
+
+        .editor-box {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--editor-bg);
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .editor-box:focus-within {
+            border-color: var(--accent);
+        }
+
+        .gutter {
+            background: var(--gutter-bg);
+            border-right: 1px solid var(--border);
+            padding: 11px 8px 11px 0;
+            text-align: right;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-soft);
+            user-select: none;
+            overflow: hidden;
+        }
+
+        textarea.code-input {
+            width: 100%;
+            min-height: 175px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            padding: 11px 13px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            tab-size: 4;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        textarea.trace-input {
+            width: 100%;
+            min-height: 70px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--editor-bg);
+            color: var(--text);
+            padding: 10px 12px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        textarea.trace-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Notices */
+        .notice {
+            display: none;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            border: 1px solid var(--warn-border);
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .notice.error {
+            border-color: var(--err-border);
+            background: var(--err-bg);
+            color: var(--err-text);
+            white-space: pre-wrap;
+        }
+
+        /* Footer Action Row */
+        .panel-foot {
+            border-top: 1px solid var(--border);
+            background: var(--surface-2);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .foot-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-soft);
+        }
+
+        kbd {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .run-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-timer {
+            display: none;
+            font-size: 12.5px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.08s ease;
+        }
+
+        .primary-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .primary-btn:active {
+            transform: translateY(1px);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Result Panel */
+        #result {
+            display: none;
+        }
+
+        .result-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-2);
+        }
+
+        .stat-cell {
+            padding: 11px 16px;
+            border-right: 1px solid var(--border);
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-soft);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border: 1px solid var(--ok-border);
+        }
+
+        .badge.failed {
+            background: var(--err-bg);
+            color: var(--err-text);
+            border-color: var(--err-border);
+        }
+
+        .filter-bar {
+            padding: 9px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: var(--surface);
+        }
+
+        .view-tabs {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .result-body {
+            padding: 16px;
+        }
+
+        .out-block {
+            margin-bottom: 18px;
+        }
+
+        .out-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .out-block.hidden {
+            display: none;
+        }
+
+        .out-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            gap: 8px;
+        }
+
+        .out-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .out-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        pre {
+            margin: 0;
+            background: var(--editor-bg);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            font-size: 12.5px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--text);
+        }
+
+        pre.rca-out {
+            font-family: inherit;
+            font-size: 13.5px;
+            line-height: 1.65;
+            background: var(--surface-2);
+            border-left: 3px solid var(--accent);
+        }
+
+        .diff-frame {
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--editor-bg);
+            overflow: hidden;
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .diff-line {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr);
+        }
+
+        .diff-sign {
+            text-align: center;
+            color: var(--text-soft);
+            background: var(--gutter-bg);
+            border-right: 1px solid var(--border);
+            user-select: none;
+            padding: 1px 0;
+        }
+
+        .diff-text {
+            padding: 1px 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .diff-line.add .diff-sign,
+        .diff-line.add .diff-text {
+            background: var(--diff-add-bg);
+            color: var(--diff-add-text);
+        }
+
+        .diff-line.del .diff-sign,
+        .diff-line.del .diff-text {
+            background: var(--diff-del-bg);
+            color: var(--diff-del-text);
+        }
+
+        .diff-line.hunk .diff-sign,
+        .diff-line.hunk .diff-text {
+            background: var(--diff-hunk-bg);
+            color: var(--diff-hunk-text);
+            font-weight: 600;
+        }
+
+        @media (max-width: 720px) {
+            .pipeline-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .result-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .stat-cell:nth-child(2) {
+                border-right: none;
+            }
+            .stat-cell:nth-child(1),
+            .stat-cell:nth-child(2) {
+                border-bottom: 1px solid var(--border);
+            }
+            .endpoint-tag,
+            .status-chip {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <h1>🛡️ SRE Swarm AI Enterprise Engine</h1>
-    <p class="desc">Autonomous Surgical Patching, Unified Git Diffs & Subprocess Verification</p>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path d="M2 8.5h3l1.8-4.5 2.4 8 1.8-3.5H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>SRE Swarm</h1>
+                    <span>Runtime Incident Triage &amp; Sandbox Verification</span>
+                </div>
+            </div>
 
-    <div id="languageNotice" role="status" aria-live="polite"
-         style="display:none; margin:10px 0; padding:10px; border-radius:8px; background:#422006; color:#fde68a; font-size:13px;"></div>
+            <div class="topbar-right">
+                <div class="status-chip mono">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="statusText">Engine Ready</span>
+                </div>
+                <button type="button" id="themeBtn" class="theme-btn" onclick="toggleTheme()">Light</button>
+            </div>
+        </div>
+    </header>
 
-    <label>Target Language (auto-detected when confidence is high)</label>
-    <select id="lang">
-        <option value="python">Python 3 (.py)</option>
-        <option value="javascript">JavaScript / Node.js (.js)</option>
-        <option value="typescript">TypeScript (.ts)</option>
-        <option value="go">Go / Golang (.go)</option>
-        <option value="java">Java (.java)</option>
-        <option value="c">C (.c)</option>
-        <option value="cpp">C++ (.cpp)</option>
-    </select>
+    <main>
+        <div class="pipeline-bar" aria-label="Execution stages">
+            <div id="stage1" class="stage">
+                <div class="stage-left">
+                    <span class="stage-idx mono">01</span>
+                    <span class="stage-name">Detect Runtime</span>
+                </div>
+                <span class="stage-led"></span>
+            </div>
+            <div id="stage2" class="stage">
+                <div class="stage-left">
+                    <span class="stage-idx mono">02</span>
+                    <span class="stage-name">Triage &amp; RCA</span>
+                </div>
+                <span class="stage-led"></span>
+            </div>
+            <div id="stage3" class="stage">
+                <div class="stage-left">
+                    <span class="stage-idx mono">03</span>
+                    <span class="stage-name">Sandbox Check</span>
+                </div>
+                <span class="stage-led"></span>
+            </div>
+            <div id="stage4" class="stage">
+                <div class="stage-left">
+                    <span class="stage-idx mono">04</span>
+                    <span class="stage-name">Patch Verified</span>
+                </div>
+                <span class="stage-led"></span>
+            </div>
+        </div>
 
-    <label>Broken Source Code</label>
-    <textarea id="code" rows="5">def calculate_average_order(orders):
+        <section class="panel">
+            <div class="panel-head">
+                <div class="panel-title-wrap">
+                    <span id="fileName" class="file-badge mono">service.py</span>
+                    <span class="endpoint-tag mono">POST /triage</span>
+                </div>
+
+                <div class="head-controls">
+                    <select id="lang" onchange="syncFilename()" aria-label="Target language">
+                        <option value="python">Python 3 (.py)</option>
+                        <option value="javascript">JavaScript / Node.js (.js)</option>
+                        <option value="typescript">TypeScript (.ts)</option>
+                        <option value="go">Go / Golang (.go)</option>
+                        <option value="java">Java (.java)</option>
+                        <option value="c">C (.c)</option>
+                        <option value="cpp">C++ (.cpp)</option>
+                    </select>
+                    <button type="button" class="ghost-btn" onclick="clearInputs()">Clear</button>
+                </div>
+            </div>
+
+            <div class="preset-strip">
+                <div class="preset-group">
+                    <span class="strip-label">Samples</span>
+                    <button type="button" class="pill-btn active" onclick="loadPreset('zeroDiv', this)">ZeroDivisionError</button>
+                    <button type="button" class="pill-btn" onclick="loadPreset('syntax', this)">SyntaxError</button>
+                    <button type="button" class="pill-btn" onclick="loadPreset('jsNull', this)">JS TypeError</button>
+                </div>
+                <span class="hint mono" id="hostTag">sre-swarm-ai.onrender.com</span>
+            </div>
+
+            <div class="panel-body">
+                <div class="field">
+                    <div class="field-head">
+                        <label for="code">Broken Source Code</label>
+                        <span class="hint">Auto-detected on submit when confidence is high</span>
+                    </div>
+                    <div class="editor-box">
+                        <div id="gutter" class="gutter mono" aria-hidden="true">1</div>
+                        <textarea id="code" class="code-input mono" spellcheck="false" wrap="off">def calculate_average_order(orders):
     total_amount = sum(order['amount'] for order in orders)
     return total_amount / len(orders)
 
 print(calculate_average_order([]))</textarea>
+                    </div>
+                </div>
 
-    <label>Error Log / Stack Trace</label>
-    <textarea id="error" rows="2">ZeroDivisionError: division by zero in calculate_average_order at line 3</textarea>
+                <div class="field">
+                    <div class="field-head">
+                        <label for="error">Error Log / Stack Trace</label>
+                        <span class="hint">Paste raw traceback or stderr</span>
+                    </div>
+                    <textarea id="error" class="trace-input mono" spellcheck="false">ZeroDivisionError: division by zero in calculate_average_order at line 3</textarea>
+                </div>
 
-    <button id="btn" onclick="runFix()">🚀 Auto-Heal & Generate Git Diff</button>
+                <div id="languageNotice" class="notice" role="status" aria-live="polite"></div>
+                <div id="errorNotice" class="notice error" role="alert"></div>
+            </div>
 
-    <div id="result" class="box">
-        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-            <div>Status: <span id="status" class="badge">RESOLVED</span></div>
-            <div id="telemetry" style="font-size: 12px; color: #94a3b8;"></div>
-        </div>
+            <div class="panel-foot">
+                <div class="foot-meta">
+                    <span>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to execute</span>
+                </div>
+                <div class="run-group">
+                    <span id="liveTimer" class="live-timer mono">0.00s</span>
+                    <button type="button" id="btn" class="primary-btn" onclick="runFix()">Run Triage &amp; Patch</button>
+                </div>
+            </div>
+        </section>
 
-        <label>1. SRE Root Cause Analysis (RCA):</label>
-        <pre id="rca" style="color: #cbd5e1;"></pre>
+        <section id="result" class="panel">
+            <div class="result-bar">
+                <div class="stat-cell">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value"><span id="status" class="badge">RESOLVED</span></div>
+                </div>
+                <div class="stat-cell">
+                    <div class="stat-label">Execution Latency</div>
+                    <div id="statLatency" class="stat-value mono">--</div>
+                </div>
+                <div class="stat-cell">
+                    <div class="stat-label">Sandbox Retries</div>
+                    <div id="statRetries" class="stat-value mono">0</div>
+                </div>
+                <div class="stat-cell">
+                    <div class="stat-label">Language</div>
+                    <div id="statLang" class="stat-value mono">python</div>
+                </div>
+            </div>
 
-        <label>2. Unified Git Diff Patch:</label>
-        <pre id="diff" class="diff-view"></pre>
+            <div class="filter-bar">
+                <div class="view-tabs">
+                    <button type="button" class="pill-btn active" onclick="filterView('all', this)">All Output</button>
+                    <button type="button" class="pill-btn" onclick="filterView('rca', this)">RCA</button>
+                    <button type="button" class="pill-btn" onclick="filterView('diff', this)">Git Diff</button>
+                    <button type="button" class="pill-btn" onclick="filterView('patch', this)">Patched Code</button>
+                    <button type="button" class="pill-btn" onclick="filterView('sandbox', this)">Sandbox Logs</button>
+                </div>
+                <button type="button" class="ghost-btn" onclick="downloadDiff()">Download .diff</button>
+            </div>
 
-        <label>3. Full Verified Code Patch:</label>
-        <pre id="patch" class="code-view"></pre>
+            <div class="result-body">
+                <div class="out-block" data-section="rca">
+                    <div class="out-head">
+                        <span class="out-title">1. SRE Root Cause Analysis (RCA)</span>
+                    </div>
+                    <pre id="rca" class="rca-out"></pre>
+                </div>
 
-        <label>4. Sandbox Test Execution Logs:</label>
-        <pre id="sandbox" style="color: #94a3b8;"></pre>
-    </div>
+                <div class="out-block" data-section="diff">
+                    <div class="out-head">
+                        <span class="out-title">2. Unified Git Diff Patch</span>
+                        <div class="out-actions">
+                            <button type="button" class="ghost-btn" onclick="copyText('diff', this)">Copy</button>
+                        </div>
+                    </div>
+                    <div id="diff" class="diff-frame mono"></div>
+                </div>
+
+                <div class="out-block" data-section="patch">
+                    <div class="out-head">
+                        <span class="out-title">3. Full Verified Code Patch</span>
+                        <div class="out-actions">
+                            <button type="button" class="ghost-btn" onclick="copyText('patch', this)">Copy</button>
+                        </div>
+                    </div>
+                    <pre id="patch" class="mono"></pre>
+                </div>
+
+                <div class="out-block" data-section="sandbox">
+                    <div class="out-head">
+                        <span class="out-title">4. Sandbox Test Execution Logs</span>
+                        <div class="out-actions">
+                            <button type="button" class="ghost-btn" onclick="copyText('sandbox', this)">Copy</button>
+                        </div>
+                    </div>
+                    <pre id="sandbox" class="mono"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <script>
+        const PRESETS = {
+            zeroDiv: {
+                language: 'python',
+                code: `def calculate_average_order(orders):
+    total_amount = sum(order['amount'] for order in orders)
+    return total_amount / len(orders)
+
+print(calculate_average_order([]))`,
+                error: 'ZeroDivisionError: division by zero in calculate_average_order at line 3'
+            },
+            syntax: {
+                language: 'python',
+                code: `def process_payment(amount, tax_rate)
+    total = amount + (amount * tax_rate)
+    return round(total, 2)
+
+print(process_payment(120, 0.18))`,
+                error: "SyntaxError: expected ':' in process_payment at line 1"
+            },
+            jsNull: {
+                language: 'javascript',
+                code: `function getUserCity(user) {
+    return user.address.city.toUpperCase();
+}
+
+console.log(getUserCity({ name: "Deepak" }));`,
+                error: "TypeError: Cannot read properties of undefined (reading 'city') at getUserCity (line 2)"
+            }
+        };
+
+        const EXT_MAP = {
+            python: 'service.py',
+            javascript: 'service.js',
+            typescript: 'service.ts',
+            go: 'main.go',
+            java: 'Service.java',
+            c: 'main.c',
+            cpp: 'main.cpp'
+        };
+
+        const rawOutputs = { diff: '', patch: '', sandbox: '' };
+        let timerInterval = null;
+
+        function getBaseUrl() {
+            return window.location.origin.startsWith('http')
+                ? window.location.origin
+                : 'https://sre-swarm-ai.onrender.com';
+        }
+
+        function init() {
+            const saved = localStorage.getItem('sre_swarm_theme');
+            if (saved === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('themeBtn').innerText = 'Dark';
+            }
+
+            try {
+                document.getElementById('hostTag').innerText = new URL(getBaseUrl()).host;
+            } catch (_) {}
+
+            const codeEl = document.getElementById('code');
+            codeEl.addEventListener('input', updateGutter);
+            codeEl.addEventListener('scroll', () => {
+                document.getElementById('gutter').scrollTop = codeEl.scrollTop;
+            });
+            codeEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const s = codeEl.selectionStart;
+                    const end = codeEl.selectionEnd;
+                    codeEl.value = codeEl.value.slice(0, s) + '    ' + codeEl.value.slice(end);
+                    codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+                    updateGutter();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    const btn = document.getElementById('btn');
+                    if (!btn.disabled) runFix();
+                }
+            });
+
+            syncFilename();
+            updateGutter();
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            if (current === 'light') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('sre_swarm_theme', 'dark');
+                document.getElementById('themeBtn').innerText = 'Light';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('sre_swarm_theme', 'light');
+                document.getElementById('themeBtn').innerText = 'Dark';
+            }
+        }
+
+        function updateGutter() {
+            const count = Math.max(document.getElementById('code').value.split('\n').length, 8);
+            const lines = [];
+            for (let i = 1; i <= count; i++) lines.push(i);
+            document.getElementById('gutter').innerText = lines.join('\n');
+        }
+
+        function syncFilename() {
+            const lang = document.getElementById('lang').value;
+            document.getElementById('fileName').innerText = EXT_MAP[lang] || 'service.txt';
+        }
+
+        function setStages(activeNum, allDone = false) {
+            [1, 2, 3, 4].forEach((n) => {
+                const el = document.getElementById('stage' + n);
+                el.classList.remove('active', 'done');
+                if (allDone || (activeNum > 0 && n < activeNum)) {
+                    el.classList.add('done');
+                } else if (n === activeNum) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        function setEngineState(busy, label) {
+            const dot = document.getElementById('statusDot');
+            dot.classList.toggle('busy', busy);
+            document.getElementById('statusText').innerText = label;
+        }
+
+        function loadPreset(key, btnEl) {
+            const item = PRESETS[key];
+            if (!item) return;
+            document.getElementById('lang').value = item.language;
+            document.getElementById('code').value = item.code;
+            document.getElementById('error').value = item.error;
+            document.getElementById('errorNotice').style.display = 'none';
+            document.getElementById('languageNotice').style.display = 'none';
+            document.querySelectorAll('.preset-group .pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            syncFilename();
+            updateGutter();
+        }
+
+        function clearInputs() {
+            document.getElementById('code').value = '';
+            document.getElementById('error').value = '';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('errorNotice').style.display = 'none';
+            document.getElementById('languageNotice').style.display = 'none';
+            document.querySelectorAll('.preset-group .pill-btn').forEach(b => b.classList.remove('active'));
+            setStages(0);
+            setEngineState(false, 'Engine Ready');
+            updateGutter();
+        }
+
+        function filterView(section, btnEl) {
+            document.querySelectorAll('.view-tabs .pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            document.querySelectorAll('.out-block').forEach(block => {
+                const match = section === 'all' || block.dataset.section === section;
+                block.classList.toggle('hidden', !match);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderDiff(diffText) {
+            const container = document.getElementById('diff');
+            if (!diffText || !diffText.trim()) {
+                container.innerHTML = '<div class="diff-line"><span class="diff-sign"> </span><span class="diff-text">No diff returned.</span></div>';
+                return;
+            }
+
+            container.innerHTML = diffText.split('\n').map(line => {
+                const safe = escapeHtml(line);
+                if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('@@')) {
+                    return `<div class="diff-line hunk"><span class="diff-sign">@</span><span class="diff-text">${safe}</span></div>`;
+                }
+                if (line.startsWith('+')) {
+                    return `<div class="diff-line add"><span class="diff-sign">+</span><span class="diff-text">${safe.slice(1)}</span></div>`;
+                }
+                if (line.startsWith('-')) {
+                    return `<div class="diff-line del"><span class="diff-sign">-</span><span class="diff-text">${safe.slice(1)}</span></div>`;
+                }
+                return `<div class="diff-line"><span class="diff-sign"> </span><span class="diff-text">${safe}</span></div>`;
+            }).join('');
+        }
+
+        async function copyText(key, btnEl) {
+            const val = rawOutputs[key];
+            if (!val) return;
+            try {
+                await navigator.clipboard.writeText(val);
+                const prev = btnEl.innerText;
+                btnEl.innerText = 'Copied';
+                setTimeout(() => { btnEl.innerText = prev; }, 1300);
+            } catch (_) {}
+        }
+
+        function downloadDiff() {
+            if (!rawOutputs.diff) return;
+            const blob = new Blob([rawOutputs.diff], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sre-swarm-patch.diff';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
         async function runFix() {
             const btn = document.getElementById('btn');
             const box = document.getElementById('result');
             const notice = document.getElementById('languageNotice');
+            const errBox = document.getElementById('errorNotice');
+            const timerEl = document.getElementById('liveTimer');
             const startTime = performance.now();
 
-            btn.innerText = "⏳ Detecting language, patching & testing...";
-            btn.disabled = true;
-            box.style.display = "none";
-            notice.style.display = "none";
+            errBox.style.display = 'none';
+            notice.style.display = 'none';
 
             const payload = {
                 language: document.getElementById('lang').value,
@@ -87,13 +1234,28 @@ print(calculate_average_order([]))</textarea>
                 error_log: document.getElementById('error').value
             };
 
-            const baseUrl = window.location.origin.startsWith('http')
-                ? window.location.origin
-                : 'https://sre-swarm-ai.onrender.com';
+            if (!payload.broken_code.trim()) {
+                errBox.innerText = 'Provide source code before running triage.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            btn.innerText = 'Running Pipeline...';
+            btn.disabled = true;
+            box.style.display = 'none';
+            timerEl.style.display = 'inline';
+            timerEl.innerText = '0.00s';
+            setEngineState(true, 'Detecting Language');
+            setStages(1);
+
+            timerInterval = setInterval(() => {
+                timerEl.innerText = ((performance.now() - startTime) / 1000).toFixed(2) + 's';
+            }, 60);
+
+            const baseUrl = getBaseUrl();
             const targetUrl = `${baseUrl}/triage`;
 
             try {
-                // Ask the backend to detect the language before starting repair.
                 const detectionResponse = await fetch(`${baseUrl}/detect-language`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -108,27 +1270,33 @@ print(calculate_average_order([]))</textarea>
                         && detection.confidence >= 0.70) {
                         if (selected !== detection.language) {
                             document.getElementById('lang').value = detection.language;
+                            syncFilename();
                             notice.innerText =
-                                `⚠️ Language mismatch: selected '${selected}', detected '${detection.language}'. Automatically switched to ${detection.language}.`;
+                                `Language mismatch: selected "${selected}", detected "${detection.language}". Switched automatically.`;
                             notice.style.display = 'block';
                         }
                         payload.language = detection.language;
                     } else {
                         const proceed = confirm(
-                            "Language detection is uncertain. Continue using your selected language (" +
-                            selected + ")?"
+                            `Language detection is uncertain. Continue using your selected language (${selected})?`
                         );
-                        if (!proceed) return;
+                        if (!proceed) {
+                            setStages(0);
+                            setEngineState(false, 'Engine Ready');
+                            return;
+                        }
 
                         notice.innerText =
-                            "⚠️ Detection is uncertain. Continuing with your selected language: " +
-                            selected + ".";
+                            `Detection is uncertain. Continuing with selected language: ${selected}.`;
                         notice.style.display = 'block';
                     }
                 } else {
-                    // Backend performs its own detection too; continue if preflight fails.
-                    console.warn("Language pre-check failed; backend will validate it.");
+                    console.warn('Language pre-check failed; backend will validate it.');
                 }
+
+                setEngineState(true, 'Triage & Sandbox Active');
+                setStages(2);
+                const stageTimer = setTimeout(() => setStages(3), 2200);
 
                 const response = await fetch(targetUrl, {
                     method: 'POST',
@@ -136,11 +1304,13 @@ print(calculate_average_order([]))</textarea>
                     body: JSON.stringify(payload)
                 });
 
+                clearTimeout(stageTimer);
+
                 if (!response.ok) {
-                    let message = "Status: " + response.status;
+                    let message = `Request failed (HTTP ${response.status})`;
                     try {
                         const errData = await response.json();
-                        if (errData.detail) message += "\n" + errData.detail;
+                        if (errData.detail) message += `\n${errData.detail}`;
                     } catch (_) {}
                     throw new Error(message);
                 }
@@ -150,27 +1320,55 @@ print(calculate_average_order([]))</textarea>
 
                 if (data.language) {
                     document.getElementById('lang').value = data.language;
+                    syncFilename();
                 }
                 if (data.language_warning) {
-                    notice.innerText = "⚠️ " + data.language_warning;
+                    notice.innerText = data.language_warning;
                     notice.style.display = 'block';
                 }
 
-                document.getElementById('status').innerText = data.status;
-                document.getElementById('telemetry').innerText =
-                    `⚡ Execution Latency: ${totalTime}s | Sandbox Retries: ${data.retries_used} | Language: ${data.language}`;
-                document.getElementById('rca').innerText = data.rca_post_mortem;
-                document.getElementById('diff').innerText = data.unified_diff;
-                document.getElementById('patch').innerText = data.verified_code_patch;
-                document.getElementById('sandbox').innerText = data.sandbox_execution_output;
-                box.style.display = "block";
+                const statusEl = document.getElementById('status');
+                const statusText = data.status || 'UNKNOWN';
+                const isOk = statusText.toUpperCase().includes('RESOLVED');
+                statusEl.innerText = statusText;
+                statusEl.className = isOk ? 'badge' : 'badge failed';
+
+                document.getElementById('statLatency').innerText = `${totalTime}s`;
+                document.getElementById('statRetries').innerText = String(data.retries_used ?? 0);
+                document.getElementById('statLang').innerText = data.language || payload.language;
+
+                rawOutputs.diff = data.unified_diff || '';
+                rawOutputs.patch = data.verified_code_patch || '';
+                rawOutputs.sandbox = data.sandbox_execution_output || '';
+
+                document.getElementById('rca').innerText = data.rca_post_mortem || '';
+                renderDiff(rawOutputs.diff);
+                document.getElementById('patch').innerText = rawOutputs.patch;
+                document.getElementById('sandbox').innerText = rawOutputs.sandbox;
+
+                setStages(4, isOk);
+                setEngineState(false, isOk ? `Verified in ${totalTime}s` : 'Completed');
+                filterView('all', document.querySelector('.view-tabs .pill-btn'));
+
+                box.style.display = 'block';
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } catch (err) {
-                alert("Execution Alert:\n" + err.message);
+                setStages(0);
+                setEngineState(false, 'Execution Error');
+                errBox.innerText = err.message || 'Execution failed.';
+                errBox.style.display = 'block';
             } finally {
-                btn.innerText = "🚀 Auto-Heal & Generate Git Diff";
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerEl.style.display = 'none';
+                btn.innerText = 'Run Triage & Patch';
                 btn.disabled = false;
             }
         }
+
+        init();
     </script>
 </body>
 </html>
